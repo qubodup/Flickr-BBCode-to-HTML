@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BBCode → a/img</title>
+  <style>
+    body{font-family:system-ui,Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 12px}
+    textarea{width:100%;min-height:140px}
+    pre{background:#f6f6f6;padding:12px;white-space:pre-wrap;word-break:break-word}
+    button{padding:10px 14px;margin:8px 8px 8px 0}
+  </style>
+</head>
+<body>
+  <textarea id="in" placeholder="Paste BBCode here..."></textarea>
+  <div>
+    <button id="convert">Convert</button>
+    <button id="copy">Copy</button>
+  </div>
+  <pre id="out"></pre>
+
+  <script>
+    function convertBbcodeToAImg(bb) {
+      // First [url=...] that appears before the [img]...
+      const urlMatch = bb.match(/\[url=([^\]]+)\](?=[\s\S]*?\[img\])/i);
+      // First [img]...[/img]
+      const imgMatch = bb.match(/\[img\]([\s\S]*?)\[\/img\]/i);
+
+      if (!urlMatch || !imgMatch) return "";
+
+      const href = urlMatch[1].trim();
+      const src  = imgMatch[1].trim();
+
+      return `<a href="${escapeHtml(href)}"><img src="${escapeHtml(src)}"></a>`;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+    }
+
+    const input = document.getElementById("in");
+    const out = document.getElementById("out");
+
+    document.getElementById("convert").addEventListener("click", () => {
+      out.textContent = convertBbcodeToAImg(input.value) || "No match (need [url=...] before [img]...[/img]).";
+    });
+
+    document.getElementById("copy").addEventListener("click", async () => {
+      const text = out.textContent.trim();
+      if (!text || text.startsWith("No match")) return;
+      await navigator.clipboard.writeText(text);
+    });
+
+    // Demo-fill with your example
+    input.value = `[url=https://flic.kr/p/2rUWXR7][img]https://live.staticflickr.com/65535/55076793452_70331295e6_m.jpg[/img][/url][url=https://flic.kr/p/2rUWXR7]AK-12 (Perspective)[/url] by [url=https://www.flickr.com/photos/200770778@N04/]qulolup qulolup[/url], on Flickr`;
+    out.textContent = convertBbcodeToAImg(input.value);
+  </script>
+</body>
+</html>
